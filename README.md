@@ -1,12 +1,10 @@
 # URI HQ
 
-A private, local-first URI academic workspace built with React, Vite, TypeScript, Tailwind CSS, and IndexedDB through Dexie.
+URI HQ is a local-first University of Rhode Island academic workspace built with React, Vite, TypeScript, Dexie/IndexedDB, and Tailwind CSS.
 
-## Milestone status
+## Privacy model
 
-- Milestone 1 — Foundation: stable restore point `39b558d`
-- Milestone 2 — Core Academic Pages: implemented and tested
-- Milestone 3 — Complete COM 100: not started
+The repository and compiled app contain only publish-safe application structure. Private knowledge-base content, grades, advisor communications, housing information, accessibility information, personal documents, and submission files are imported or created locally in the browser after launch.
 
 ## Local development
 
@@ -15,23 +13,34 @@ npm ci
 npm run dev
 ```
 
-## Quality checks
+## Verification
 
 ```bash
-npm run typecheck
-npm run test
-npm run lint
+npm run check
+```
+
+The full browser release suite is:
+
+```bash
+npx playwright install chromium
+npm run release:check
+```
+
+## Production build
+
+```bash
 npm run build
 ```
 
-## Privacy
+## Deployment
 
-The repository contains application structure only. Private course enrollment, assignment progress, grades, advisor communications, accessibility information, housing details, personal documents, home-location details, and submission files are not bundled. They are imported locally into IndexedDB after launch.
+The repository includes GitHub Actions workflows for CI and GitHub Pages. See `docs/GITHUB_DEPLOYMENT.md` for the exact publishing steps.
 
-## Routing
+## Milestone restore points
 
-The application uses HashRouter so GitHub Pages route refreshes do not require a server-side fallback.
+- Milestone 1 foundation: `39b558d`
+- Milestone 2 core academic pages: `23d5c40`
+- Milestone 3 COM 100 workspace: `4c2f301`
+- Milestone 4 files and reliability: `6d0cd0a`
 
-## Milestone 4
-
-The Files workspace stores uploaded bytes locally in IndexedDB, preserves immutable versions, supports course/assignment linking, and keeps personal documents and submission files private by default. Structured backups exclude uploaded bytes; a separate clearly labeled file-content backup includes them.
+Milestone 5 adds final QA and deployment readiness without resetting IndexedDB or rewriting prior migration history.
