@@ -1,0 +1,24 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { Link } from 'react-router-dom';
+import { db } from '../../db/database';
+import { FirstLaunchImport } from '../import/FirstLaunchImport';
+import { Badge, Empty } from '../../components/common/Ui';
+import { fmt } from '../../lib/format';
+function nextDate(a:{dueAt?:string;initialPostDueAt?:string;responseDueAt?:string}){return [a.dueAt,a.initialPostDueAt,a.responseDueAt].filter(Boolean).sort()[0]}
+function readable(value?:string){return value?value.replaceAll('_',' '):'Not imported'}
+export function DashboardPage(){
+ const courses=useLiveQuery(()=>db.courses.filter(c=>!c.archived).toArray(),[])||[];
+ const assignments=useLiveQuery(()=>db.assignments.filter(a=>!a.archived).toArray(),[])||[];
+ const imports=useLiveQuery(()=>db.privateImports.orderBy('importedAt').reverse().limit(5).toArray(),[])||[];
+ const settings=useLiveQuery(()=>db.settings.toArray(),[])||[];
+ const hideGrades=settings.find(s=>s.key==='hideGradesDashboard')?.value!==false;
+ const now=new Date();const start=new Date(now);start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);
+ const dated=assignments.map(a=>({...a,next:nextDate(a)})).filter(a=>a.next);
+ const today=dated.filter(a=>{const d=new Date(a.next!);return d>=start&&d<end});
+ const overdue=dated.filter(a=>new Date(a.next!)<start&&a.status!=='completed');
+ const upcoming=dated.filter(a=>new Date(a.next!)>=now).sort((a,b)=>+new Date(a.next!)-+new Date(b.next!)).slice(0,5);
+ const unconfirmed=assignments.filter(a=>a.submissionStatus==='unconfirmed');
+ const find=(text:string)=>assignments.find(a=>a.title.includes(text));
+ const com=courses.find(c=>c.id==='course-com100-summer-2026');const midterm=find('Midterm');
+ return <div className="page"><header className="page-header"><div><p className="eyebrow">Local academic workspace</p><h1>Dashboard</h1><p>Private records appear after local knowledge-base import.</p></div><Badge tone="private">Private workspace</Badge></header><FirstLaunchImport/><div className="dashboard-grid"><section className="panel"><h2>Today</h2>{today.length?<div className="list">{today.map(a=><Link to={`/assignments?open=${a.id}`} key={a.id} className="list-row"><strong>{a.title}</strong><span>{fmt(a.next)}</span></Link>)}</div>:<Empty>No academic items due today.</Empty>}<div className="quick-actions"><Link className="button primary" to="/assignments?new=1">Add assignment</Link><Link className="button" to="/calendar?new=1">Add event</Link><Link className="button" to="/courses">Open courses</Link><Link className="button" to="/search">Search</Link></div></section><section className="panel"><h2>Overdue</h2>{overdue.length?<div className="list">{overdue.slice(0,5).map(a=><Link to={`/assignments?open=${a.id}`} key={a.id} className="list-row"><strong>{a.title}</strong><span>{fmt(a.next)}</span></Link>)}</div>:<Empty>No overdue assignments.</Empty>}</section><section className="panel"><h2>COM 100 summary</h2>{com?<dl className="summary-list"><div><dt>Course</dt><dd><Badge tone="info">{readable(com.status)}</Badge></dd></div><div><dt>Midterm</dt><dd>{readable(midterm?.status)} · {hideGrades?'Score hidden':`Score ${midterm?.gradeValue||'Unknown'}`}</dd></div><div><dt>Chapter 9 SmartBook</dt><dd>{readable(find('Chapter 9')?.status)}</dd></div><div><dt>Chapter 11 SmartBook</dt><dd>{readable(find('Chapter 11')?.status)}</dd></div><div><dt>Audience Analysis</dt><dd>{readable(find('Audience Analysis')?.submissionStatus)}</dd></div><div><dt>Group Action Plan</dt><dd>{readable(find('Group Action')?.submissionStatus)}</dd></div><div><dt>20 Things</dt><dd>{readable(find('20 Things introduction')?.submissionStatus)}</dd></div></dl>:<Empty>Import the private URI HQ knowledge base to create the COM 100 summary.</Empty>}</section><section className="panel"><h2>Next five deadlines</h2>{upcoming.length?<div className="list">{upcoming.map(a=><Link to={`/assignments?open=${a.id}`} key={a.id} className="list-row"><strong>{a.title}</strong><span>{fmt(a.next)}</span></Link>)}</div>:<Empty>No upcoming deadlines.</Empty>}</section><section className="panel"><h2>Unconfirmed submissions</h2><div className="metric">{unconfirmed.length}</div>{unconfirmed.slice(0,5).map(a=><Link to={`/assignments?open=${a.id}`} key={a.id} className="compact-row">{a.title}</Link>)}</section><section className="panel"><h2>Alerts</h2>{com?<><div className="alert">Fall COM 100 may duplicate the summer course.</div><div className="alert">Official COM 100 title and syllabus need verification.</div><div className="alert">Midterm score is unknown.</div></>:<Empty>Private academic alerts appear after import.</Empty>}</section><section className="panel"><h2>Recent imports</h2>{imports.length?imports.map(i=><div className="compact-row" key={i.id}><span>{i.filename}{i.archived?' · Archived':''}</span><small>{fmt(i.importedAt)}</small></div>):<Empty>No private imports yet.</Empty>}</section></div></div>
+}

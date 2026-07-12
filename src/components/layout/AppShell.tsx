@@ -1,44 +1,6 @@
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { BookOpen, CalendarDays, FileText, Home, ListChecks, Search, Settings } from 'lucide-react';
-
-const nav = [
-  ['Dashboard', '/', Home],
-  ['Courses', '/courses', BookOpen],
-  ['Assignments', '/assignments', ListChecks],
-  ['Calendar', '/calendar', CalendarDays],
-  ['Search', '/search', Search],
-  ['Files', '/files', FileText],
-  ['Settings', '/settings', Settings],
-] as const;
-
-export function AppShell() {
-  return (
-    <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand"><span>URI</span> HQ</div>
-        <nav aria-label="Primary navigation">
-          {nav.map(([label, to, Icon]) => (
-            <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive ? 'nav-link active' : 'nav-link'}>
-              <Icon size={19} aria-hidden="true" /><span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-        <div className="sidebar-footer">
-          <span>Summer 2026</span>
-          <small>Local-first · Private</small>
-        </div>
-      </aside>
-      <main className="main-content"><Outlet /></main>
-      <nav className="bottom-nav" aria-label="Mobile navigation">
-        {nav.slice(0, 4).map(([label, to, Icon]) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive ? 'mobile-link active' : 'mobile-link'}>
-            <Icon size={20} aria-hidden="true" /><span>{label}</span>
-          </NavLink>
-        ))}
-        <NavLink to="/more" className={({ isActive }) => isActive ? 'mobile-link active' : 'mobile-link'}>
-          <Settings size={20} aria-hidden="true" /><span>More</span>
-        </NavLink>
-      </nav>
-    </div>
-  );
-}
+import type { SaveState } from '../../db/saveState';
+const nav=[['Dashboard','/',Home],['Courses','/courses',BookOpen],['Assignments','/assignments',ListChecks],['Calendar','/calendar',CalendarDays],['Search','/search',Search],['Files','/files',FileText],['Settings','/settings',Settings]] as const;
+export function AppShell(){const [save,setSave]=useState<SaveState>('idle');useEffect(()=>{const listener=(event:Event)=>{const state=(event as CustomEvent<SaveState>).detail;setSave(state);if(state==='saved')setTimeout(()=>setSave('idle'),1800)};window.addEventListener('uri-hq-save-state',listener);return()=>window.removeEventListener('uri-hq-save-state',listener)},[]);return <div className="app-shell"><aside className="sidebar"><div className="brand"><span>URI</span> HQ</div><nav aria-label="Primary navigation">{nav.map(([label,to,Icon])=><NavLink key={to} to={to} end={to==='/' } className={({isActive})=>isActive?'nav-link active':'nav-link'}><Icon size={19}/><span>{label}</span></NavLink>)}</nav><div className="sidebar-footer"><span>Summer 2026</span><small>Local-first · Private</small><small aria-live="polite">{save==='saving'?'Saving…':save==='saved'?'Saved':save==='error'?'Save failed':''}</small></div></aside><main className="main-content"><Outlet/></main><nav className="bottom-nav" aria-label="Mobile navigation">{nav.slice(0,4).map(([label,to,Icon])=><NavLink key={to} to={to} end={to==='/' } className={({isActive})=>isActive?'mobile-link active':'mobile-link'}><Icon size={20}/><span>{label}</span></NavLink>)}<NavLink to="/more" className={({isActive})=>isActive?'mobile-link active':'mobile-link'}><Settings size={20}/><span>More</span></NavLink></nav></div>}

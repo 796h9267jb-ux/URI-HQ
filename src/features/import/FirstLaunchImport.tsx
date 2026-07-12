@@ -1,45 +1,11 @@
 import { useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { ShieldCheck, Upload } from 'lucide-react';
-import { importPrivateKnowledgeBase } from '../../db/privateImport';
-
-export function FirstLaunchImport() {
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(false);
-
-  async function handleFile(file?: File) {
-    if (!file) return;
-    setBusy(true);
-    setMessage('');
-    try {
-      await importPrivateKnowledgeBase(file);
-      setMessage('Knowledge base imported privately into this browser.');
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Import failed.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <section className="panel import-panel" aria-labelledby="private-import-title">
-      <div className="icon-badge"><ShieldCheck aria-hidden="true" /></div>
-      <div>
-        <h2 id="private-import-title">Private first-launch import</h2>
-        <p>
-          Import the URI HQ knowledge-base Markdown file directly into this browser. Its contents stay in local IndexedDB and are not bundled into the public app.
-        </p>
-        <label className="button primary" aria-disabled={busy}>
-          <Upload size={18} aria-hidden="true" />
-          {busy ? 'Importing…' : 'Choose knowledge-base file'}
-          <input
-            type="file"
-            accept=".md,text/markdown,text/plain"
-            disabled={busy}
-            onChange={(event) => void handleFile(event.target.files?.[0])}
-          />
-        </label>
-        {message && <p role="status" className="status-message">{message}</p>}
-      </div>
-    </section>
-  );
-}
+import { archivePrivateImport, commitPrivateImport, previewPrivateKnowledgeBase, type ImportPreviewItem } from '../../db/privateImport';
+import { db } from '../../db/database';
+import { Badge, Modal } from '../../components/common/Ui';
+import { fmt } from '../../lib/format';
+export function FirstLaunchImport(){const [file,setFile]=useState<File>();const [content,setContent]=useState('');const [sha,setSha]=useState('');const [items,setItems]=useState<ImportPreviewItem[]>([]);const [validation,setValidation]=useState<{valid:boolean;signals:string[];warning?:string}>();const [message,setMessage]=useState('');const [busy,setBusy]=useState(false);const imports=useLiveQuery(()=>db.privateImports.orderBy('importedAt').reverse().toArray(),[])||[];
+async function choose(f?:File){if(!f)return;setBusy(true);setMessage('');try{const p=await previewPrivateKnowledgeBase(f);setFile(f);setContent(p.content);setSha(p.sha256);setItems(p.items);setValidation(p.validation)}catch(e){setMessage(e instanceof Error?e.message:'Preview failed')}finally{setBusy(false)}}
+async function commit(){if(!file||!validation?.valid)return;setBusy(true);try{const result=await commitPrivateImport(file,content,sha,items);setMessage(result.duplicate?'This exact knowledge base was already imported; no duplicate records were created.':`Imported ${items.filter(i=>i.decision==='accept').length} private records.`);setFile(undefined);setItems([])}catch(e){setMessage(e instanceof Error?e.message:'Import failed')}finally{setBusy(false)}}
+return <><section className="panel import-panel"><div className="icon-badge"><ShieldCheck/></div><div><h2>Private knowledge-base import</h2><p>Preview, edit, accept, or skip records locally. The original Markdown remains private in IndexedDB and is never transmitted.</p><label className="button primary"><Upload size={18}/>{busy?'Reading…':'Choose Markdown'}<input type="file" accept=".md,text/markdown,text/plain" onChange={e=>void choose(e.target.files?.[0])}/></label>{message&&<p role="status">{message}</p>}</div></section>{imports.length>0&&<section className="panel"><h2>Import history</h2>{imports.map(i=><div className="list-row" key={i.id}><div><strong>{i.filename}</strong><p>{i.archived?'Archived private source':'Active private source'} · {i.sha256.slice(0,12)}…</p></div><div className="row-actions"><span>{fmt(i.importedAt)}</span><button className="text-button" onClick={()=>void archivePrivateImport(i.id,!i.archived)}>{i.archived?'Restore':'Archive'}</button></div></div>)}</section>}{file&&<Modal title={`Import preview — ${items.length} records`} onClose={()=>setFile(undefined)}><div className="validation-box"><strong>{validation?.valid?'URI HQ knowledge base recognized':'File needs review'}</strong><p>{validation?.signals.join(' · ')||validation?.warning}</p></div><div className="preview-list">{items.map((i,index)=><div className="preview-row" key={i.id}><select aria-label={`Decision ${index+1}`} value={i.decision} onChange={e=>setItems(x=>x.map((v,n)=>n===index?{...v,decision:e.target.value as 'accept'|'skip'}:v))}><option value="accept">Accept</option><option value="skip">Skip</option></select><input aria-label={`Title ${index+1}`} value={i.title} onChange={e=>setItems(x=>x.map((v,n)=>n===index?{...v,title:e.target.value,userEdited:true}:v))}/><select aria-label={`Status ${index+1}`} value={i.coreStatus} onChange={e=>setItems(x=>x.map((v,n)=>n===index?{...v,coreStatus:e.target.value as ImportPreviewItem['coreStatus'],userEdited:true}:v))}>{['confirmed','draft','unconfirmed','needs_verification','approved','historical','archived'].map(s=><option key={s}>{s}</option>)}</select><Badge>{i.kind}</Badge><small>{i.section}</small></div>)}</div><div className="modal-actions"><button className="button" onClick={()=>setFile(undefined)}>Cancel</button><button className="button primary" onClick={()=>void commit()} disabled={busy||!validation?.valid}>Import accepted records</button></div></Modal>}</>}

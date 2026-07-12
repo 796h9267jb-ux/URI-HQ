@@ -1,0 +1,3 @@
+import { useLiveQuery } from 'dexie-react-hooks';import { db } from '../../db/database';import { Empty } from '../../components/common/Ui';
+import { fmt } from '../../lib/format';
+export function FilesPage(){const imports=useLiveQuery(()=>db.privateImports.toArray(),[])||[];return <div className="page"><header className="page-header"><div><p className="eyebrow">Local records</p><h1>Files</h1><p>Milestone 2 shows preserved private imports. Full upload/version workflows begin in Milestone 4.</p></div></header><section className="panel">{imports.length?imports.map(i=><div className="list-row" key={i.id}><div><strong>{i.filename}</strong><p>Private knowledge-base source</p></div><span>{fmt(i.importedAt)}</span></div>):<Empty>No private imports yet.</Empty>}</section></div>}

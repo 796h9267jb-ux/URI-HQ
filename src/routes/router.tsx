@@ -1,21 +1,23 @@
 import { createHashRouter } from 'react-router-dom';
 import { AppShell } from '../components/layout/AppShell';
-import { FoundationPage } from '../features/foundation/FoundationPage';
+import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { CoursesPage } from '../features/courses/CoursesPage';
+import { AssignmentsPage } from '../features/assignments/AssignmentsPage';
+import { CalendarPage } from '../features/calendar/CalendarPage';
+import { SearchPage } from '../features/search/SearchPage';
+import { FilesPage } from '../features/files/FilesPage';
+import { SettingsPage } from '../features/settings/SettingsPage';
 
-export const router = createHashRouter([
-  {
-    path: '/',
-    element: <AppShell />,
-    children: [
-      { index: true, element: <FoundationPage title="Dashboard" description="Your private URI academic workspace." showImport /> },
-      { path: 'courses', element: <FoundationPage title="Courses" description="Current, planned, and archived course records." /> },
-      { path: 'assignments', element: <FoundationPage title="Assignments" description="Academic work and submission-state tracking." /> },
-      { path: 'calendar', element: <FoundationPage title="Calendar" description="Deadline and event views." /> },
-      { path: 'search', element: <FoundationPage title="Search" description="Search across locally stored URI HQ records." /> },
-      { path: 'files', element: <FoundationPage title="Files" description="Private local course-file organization." /> },
-      { path: 'settings', element: <FoundationPage title="Settings" description="Privacy, appearance, data, and backup controls." /> },
-      { path: 'more', element: <FoundationPage title="More" description="Search, files, and settings on mobile." /> },
-      { path: '*', element: <FoundationPage title="Page not found" description="This route does not exist." /> },
-    ],
-  },
-]);
+export const router = createHashRouter([{
+  path: '/', element: <AppShell />, children: [
+    { index: true, element: <DashboardPage /> },
+    { path: 'courses', element: <CoursesPage /> },
+    { path: 'assignments', element: <AssignmentsPage /> },
+    { path: 'calendar', element: <CalendarPage /> },
+    { path: 'search', element: <SearchPage /> },
+    { path: 'files', element: <FilesPage /> },
+    { path: 'settings', element: <SettingsPage /> },
+    { path: 'more', element: <SettingsPage /> },
+    { path: '*', element: <div className="page"><section className="panel"><h1>Page not found</h1><p>This route does not exist.</p></section></div> },
+  ],
+}]);

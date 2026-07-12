@@ -1,19 +1,33 @@
 # URI HQ
 
-A local-first academic workspace built with React, Vite, TypeScript, Tailwind CSS, Dexie, and IndexedDB.
+A private, local-first URI academic workspace built with React, Vite, TypeScript, Tailwind CSS, and IndexedDB through Dexie.
 
-## Milestone 1
+## Milestone status
 
-Foundation only. Academic page functionality is intentionally deferred to Milestone 2 and is not presented as complete.
+- Milestone 1 — Foundation: stable restore point `39b558d`
+- Milestone 2 — Core Academic Pages: implemented and tested
+- Milestone 3 — Complete COM 100: not started
 
-## Commands
+## Local development
 
 ```bash
-npm install
+npm ci
 npm run dev
-npm run check
+```
+
+## Quality checks
+
+```bash
+npm run typecheck
+npm run test
+npm run lint
+npm run build
 ```
 
 ## Privacy
 
-Sensitive URI data is never bundled in source seed files. Import the private knowledge-base file after launch; it remains in the browser's IndexedDB.
+The repository contains application structure only. Private course enrollment, assignment progress, grades, advisor communications, accessibility information, housing details, personal documents, home-location details, and submission files are not bundled. They are imported locally into IndexedDB after launch.
+
+## Routing
+
+The application uses HashRouter so GitHub Pages route refreshes do not require a server-side fallback.
