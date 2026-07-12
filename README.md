@@ -31,3 +31,7 @@ The repository contains application structure only. Private course enrollment, a
 ## Routing
 
 The application uses HashRouter so GitHub Pages route refreshes do not require a server-side fallback.
+
+## Milestone 4
+
+The Files workspace stores uploaded bytes locally in IndexedDB, preserves immutable versions, supports course/assignment linking, and keeps personal documents and submission files private by default. Structured backups exclude uploaded bytes; a separate clearly labeled file-content backup includes them.

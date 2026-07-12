@@ -38,3 +38,29 @@ export interface PrivateImportRecord extends BaseRecord { filename: string; mime
 export interface AppSetting extends BaseRecord { key: string; value: unknown; }
 export interface ChangeLogRecord extends BaseRecord { action: string; entityType: string; entityId?: string; details?: string; }
 export interface BackupManifest extends BaseRecord { kind: 'structured_data'; includesFileContents: false; schemaVersion: number; exportedAt: string; recordCounts: Record<string, number>; }
+
+export type FileCategory = 'course_material' | 'assignment' | 'announcement' | 'personal_document' | 'submission' | 'other';
+export interface FileRecord extends BaseRecord {
+  originalFilename: string;
+  displayName: string;
+  mimeType: string;
+  sizeBytes: number;
+  sha256: string;
+  category: FileCategory;
+  description?: string;
+  courseId?: string;
+  assignmentId?: string;
+  currentVersionId: string;
+  previewKind: 'image' | 'pdf' | 'text' | 'download_only';
+}
+export interface FileVersionRecord extends BaseRecord {
+  fileId: string;
+  versionNumber: number;
+  originalFilename: string;
+  mimeType: string;
+  sizeBytes: number;
+  sha256: string;
+  data: ArrayBuffer;
+  contentAvailable: boolean;
+  note?: string;
+}
